@@ -7,7 +7,7 @@ name or link, pause, skip, open apps, press any remote button, type into search 
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
     U(["You: 'play Omoka by Bien'"]) --> C
 
     subgraph PC["Your computer"]
