@@ -19,6 +19,7 @@ flowchart TB
     S == "TLS :6466<br/>paired client cert" ==> R
 
     subgraph TV["Android TV, same network"]
+        direction LR
         R["Android TV<br/>Remote Service"] -- "keys, text,<br/>app links" --> A["Android"]
         A -- "vnd.youtube:ID" --> P["Default YouTube app<br/>YouTube / SmartTube"]
     end
@@ -26,6 +27,22 @@ flowchart TB
     Y -. "video ID" .-> YT[("YouTube")]
     P -- "streams video" --> YT
 ```
+
+**In words** (top to bottom):
+
+- **Your computer** runs everything that decides *what* to play:
+  - **Claude Code** (with the scry skill) turns what you say into a `scry.py` command. You can also run
+    `scry.py` yourself.
+  - **yt-dlp** is used only when you give a song name: it searches YouTube and returns the video ID. Links
+    and IDs skip it.
+  - **`~/.config/scry`** holds the paired certificate and key that prove to the TV this computer may
+    control it.
+- **The connection** is a TLS link to the TV on port 6466, authenticated with that certificate. Nothing goes
+  through the internet.
+- **On the TV**, the Android TV Remote Service (built in, the same one the Google TV phone app uses) receives
+  the command and passes it to Android: a key press, typed text, or a link to open. A YouTube link opens in
+  the TV's default YouTube app.
+- **YouTube** streams the video straight to the TV app; your computer is no longer involved.
 
 ### What happens when you say "play Omoka by Bien"
 
@@ -55,6 +72,21 @@ sequenceDiagram
     App->>App: streams from YouTube and plays
 ```
 
+**Step by step** (numbers match the diagram):
+
+1. You ask Claude Code: "play Omoka by Bien".
+2. The scry skill runs `scry.py play "omoka by bien"`.
+3. **A song name:** scry.py asks yt-dlp to search YouTube for the top result...
+4. ...and gets back its video ID and title.
+5. **A link or ID instead** (`play https://youtu.be/...`): scry.py reads the ID straight from it; steps 3–4
+   are skipped and yt-dlp isn't needed.
+6. scry.py opens a TLS connection to the TV and presents its paired certificate.
+7. The TV recognises the certificate and accepts the connection; any other device is refused.
+8. scry.py sends one message: open the link `vnd.youtube:<video ID>`. Then it disconnects.
+9. scry.py reports the title back ("Playing: BIEN - Omoka"), so you can tell if it picked the wrong video.
+10. On the TV, Android opens the link in the default app for YouTube links (SmartTube or YouTube).
+11. That app streams the video from YouTube and plays it.
+
 Other commands follow the same path without the search: `pause` sends one media key, `open spotify`
 sends an app link, `text` types into the focused search box.
 
@@ -62,6 +94,7 @@ sends an app link, `text` types into the focused search box.
 
 ```mermaid
 sequenceDiagram
+    autonumber
     participant Scry as scry.py
     participant TV as TV (port 6467)
     actor You
@@ -75,16 +108,23 @@ sequenceDiagram
     TV-->>Scry: paired: this certificate may send commands
 ```
 
-- It speaks the **Android TV Remote protocol v2**, the one the Google TV phone app uses, through
-  [androidtvremote2](https://github.com/tronikos/androidtvremote2). The TV listens on ports 6466 (commands)
-  and 6467 (pairing).
-- **Pairing is mutual TLS.** On first run the computer makes a client certificate; the TV shows a
-  6-character code derived from both sides' keys, so typing it proves nobody is in the middle. Afterwards the
-  TV accepts commands only from that certificate.
-- **No ADB, no Developer options.** The remote can press buttons and open links; it can't run commands
+**Step by step** (run `scry.py pair <tv ip>` once; numbers match the diagram):
+
+1. scry.py creates a client certificate and private key in `~/.config/scry` (readable only by you).
+2. It connects to the TV's pairing port (6467) over TLS.
+3. The TV shows a 6-character code on screen.
+4. You type the code into scry.py. The code is computed from both sides' public keys, so if any other device
+   were in the middle of the connection, the code would not match.
+5. scry.py sends proof that it knows the code.
+6. The TV stores this certificate as trusted. From now on, commands are accepted only from it; unpair by
+   clearing the Android TV Remote Service's data on the TV.
+
+### Notes
+
+- scry speaks the **Android TV Remote protocol v2** through
+  [androidtvremote2](https://github.com/tronikos/androidtvremote2): port 6466 for commands, 6467 for pairing.
+- **No ADB, no Developer options.** The remote can press buttons, type and open links; it can't run commands
   on the TV or read its screen.
-- `play` sends the link `vnd.youtube:<id>`; the TV opens it in its default app for YouTube links (YouTube,
-  or SmartTube if you chose it with "Always").
 
 ## Requirements
 
