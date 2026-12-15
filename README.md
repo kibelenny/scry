@@ -6,8 +6,73 @@ name or link, pause, skip, open apps, press any remote button, type into search 
 
 ## How it works
 
+```mermaid
+flowchart LR
+    U(["You: 'play Omoka by Bien'"]) --> C
+
+    subgraph PC["Your computer"]
+        C["Claude Code<br/>scry skill"] --> S["scry.py"]
+        S -. "search by name" .-> Y["yt-dlp"]
+        K[("~/.config/scry<br/>cert + key")] --- S
+    end
+
+    S == "TLS :6466<br/>paired client cert" ==> R
+
+    subgraph TV["Android TV, same network"]
+        R["Android TV<br/>Remote Service"] -- "keys, text,<br/>app links" --> A["Android"]
+        A -- "vnd.youtube:ID" --> P["Default YouTube app<br/>YouTube / SmartTube"]
+    end
+
+    Y -. "video ID" .-> YT[("YouTube")]
+    P -- "streams video" --> YT
 ```
-you ──► scry.py ──► (yt-dlp: name → video ID) ──TLS──► TV's Android TV Remote Service ──► default YouTube app
+
+### What happens when you say "play Omoka by Bien"
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor You
+    participant Claude as Claude Code (scry skill)
+    participant Scry as scry.py
+    participant YT as YouTube search (yt-dlp)
+    participant Remote as TV: Remote Service
+    participant App as TV: SmartTube / YouTube
+
+    You->>Claude: "play Omoka by Bien"
+    Claude->>Scry: scry.py play "omoka by bien"
+    alt a song name
+        Scry->>YT: ytsearch1:omoka by bien
+        YT-->>Scry: video ID + title
+    else a YouTube link or ID
+        Scry->>Scry: read the ID from the link (no search)
+    end
+    Scry->>Remote: TLS connect with the paired certificate
+    Remote-->>Scry: accepted (known certificate)
+    Scry->>Remote: open link vnd.youtube:ID
+    Scry-->>Claude: "Playing: BIEN - Omoka"
+    Remote->>App: Android opens the link in the default app
+    App->>App: streams from YouTube and plays
+```
+
+Other commands follow the same path without the search: `pause` sends one media key, `open spotify`
+sends an app link, `text` types into the focused search box.
+
+### Pairing (once)
+
+```mermaid
+sequenceDiagram
+    participant Scry as scry.py
+    participant TV as TV (port 6467)
+    actor You
+
+    Scry->>Scry: create client certificate (~/.config/scry, 0600)
+    Scry->>TV: TLS pairing request
+    TV->>You: shows a 6-character code on screen
+    Note over Scry,TV: the code is derived from both sides' public keys
+    You->>Scry: type the code
+    Scry->>TV: proof built from the code
+    TV-->>Scry: paired: this certificate may send commands
 ```
 
 - It speaks the **Android TV Remote protocol v2**, the one the Google TV phone app uses, through
