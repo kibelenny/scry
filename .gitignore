@@ -1,0 +1,10 @@
+# Pairing keys are the key to your TV: they live in ~/.config/scry/, never here.
+*.pem
+.paircode
+config.json
+
+.venv/
+venv/
+__pycache__/
+*.pyc
+.DS_Store
