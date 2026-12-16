@@ -2,13 +2,19 @@
 
 The phone version of scry: pair with an Android TV once, then use the phone as a remote. It talks to
 the TV directly over Wi-Fi with the Android TV Remote protocol v2 (the same as `scry.py`), so no
-computer, no ADB and nothing on the internet. The plan and its phases are in
+computer and no ADB; only YouTube search goes to the internet. The plan and its phases are in
 [`docs/android-app-plan.md`](../docs/android-app-plan.md).
 
 Status: **phase 4**: pairing, the full remote (reconnecting on its own while scry is on screen), sharing a
 YouTube link to play, the apps screen, and YouTube search with a YouTube Data API key added in Settings
 (stored encrypted with a Keystore key; searches are cached for 3 days, so repeats use no quota). Asking
 in words comes next.
+
+<p align="center">
+  <img src="../docs/screenshots/remote.png" width="250" alt="The remote: D-pad with an orange OK key, Back/Home/TV settings, media keys and a volume rocker">
+  <img src="../docs/screenshots/search.png" width="250" alt="YouTube search results with thumbnails and durations">
+  <img src="../docs/screenshots/apps.png" width="250" alt="Apps: a grid of TV apps to open and the recently played videos">
+</p>
 
 ## How it's built
 
@@ -103,3 +109,9 @@ app/src/main/java/com/kibelenny/scry/
   ui/pair/, ui/remote/, ui/apps/   one folder per screen: Screen + ViewModel
 scripts/                  signing and release tooling
 ```
+
+## Screenshots
+
+`docs/screenshots/` holds the README images, taken on a real phone (`adb exec-out screencap -p`), with
+the status bar cropped off and scaled to 540 px wide. Leave out screens that show an IP address
+(pairing, Settings), and anything from the phone's notifications.

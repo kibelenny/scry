@@ -126,6 +126,18 @@ sequenceDiagram
 - **No ADB, no Developer options.** The remote can press buttons, type and open links; it can't run commands
   on the TV or read its screen.
 
+## Android app
+
+scry also comes as an Android app ([`android/`](android/)): the same protocol, with the phone as the
+remote. Pair once, then use the D-pad, media and volume keys, open TV apps, search YouTube, or share a
+video from the YouTube app to play it on the TV.
+
+<p align="center">
+  <img src="docs/screenshots/remote.png" width="250" alt="The remote: D-pad with an orange OK key, Back/Home/TV settings, media keys and a volume rocker">
+  <img src="docs/screenshots/search.png" width="250" alt="YouTube search results with thumbnails and durations">
+  <img src="docs/screenshots/apps.png" width="250" alt="Apps: a grid of TV apps to open and the recently played videos">
+</p>
+
 ## Requirements
 
 - An Android TV / Google TV on the same network, with its **Android TV Remote Service** enabled
