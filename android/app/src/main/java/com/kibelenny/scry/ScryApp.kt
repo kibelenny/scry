@@ -1,7 +1,9 @@
 package com.kibelenny.scry
 
+import android.app.Activity
 import android.app.Application
 import android.content.Context
+import android.os.Bundle
 import com.kibelenny.scry.data.AppDatabase
 import com.kibelenny.scry.tv.TvConnection
 import com.kibelenny.scry.tv.TvController
@@ -22,6 +24,26 @@ class ScryApp : Application() {
     val prefs by lazy { getSharedPreferences("prefs", MODE_PRIVATE) }
     val tv: TvController by lazy { TvConnection(TvStore(prefs), appScope) }
     val discovery by lazy { TvDiscovery(this) }
+
+    /**
+     * How many of scry's activities are started (visible). MainActivity and ShareActivity both use
+     * the TV connection; whichever stops last closes it.
+     */
+    var startedActivities = 0
+        private set
+
+    override fun onCreate() {
+        super.onCreate()
+        registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
+            override fun onActivityStarted(activity: Activity) { startedActivities++ }
+            override fun onActivityStopped(activity: Activity) { startedActivities-- }
+            override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
+            override fun onActivityResumed(activity: Activity) {}
+            override fun onActivityPaused(activity: Activity) {}
+            override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
+            override fun onActivityDestroyed(activity: Activity) {}
+        })
+    }
 }
 
 val Context.app: ScryApp get() = applicationContext as ScryApp

@@ -24,6 +24,9 @@ interface PlayedVideoDao {
     @Query("SELECT * FROM played_videos ORDER BY playedAt DESC LIMIT :limit")
     fun observeRecent(limit: Int = 50): Flow<List<PlayedVideo>>
 
+    @Query("SELECT * FROM played_videos WHERE videoId = :videoId")
+    suspend fun find(videoId: String): PlayedVideo?
+
     @Upsert
     suspend fun upsert(video: PlayedVideo)
 

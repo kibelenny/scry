@@ -74,4 +74,6 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
 
     implementation(project(":protocol"))
+
+    testImplementation(kotlin("test-junit"))
 }
