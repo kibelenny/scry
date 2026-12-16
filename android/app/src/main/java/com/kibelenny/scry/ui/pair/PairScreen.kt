@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -92,10 +93,10 @@ fun PairScreen(onPaired: () -> Unit) {
     val tv = state.pairingWith
     BackHandler(enabled = tv != null && !state.busy) { vm.cancel() }
 
-    Column(
+    // A Surface, not just a background: it also sets the text colour (onBackground) for everything inside.
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { Column(
         Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
             .navigationBarsPadding()
             .imePadding()
@@ -107,7 +108,7 @@ fun PairScreen(onPaired: () -> Unit) {
             tv != null -> EnterCode(tv, state.busy, state.error, vm::submitCode, onNewCode = { vm.pair(tv) })
             else -> ChooseTv(state, vm::pair)
         }
-    }
+    } }
 }
 
 @Composable

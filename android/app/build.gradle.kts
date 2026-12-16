@@ -16,7 +16,7 @@ android {
         targetSdk = 37
         // Bump both for every release; Android only installs a higher versionCode as an update.
         versionCode = 1
-        versionName = "1.0"
+        versionName = "0.1.0"
     }
 
     buildTypes {
