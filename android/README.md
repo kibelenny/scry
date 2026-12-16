@@ -96,6 +96,8 @@ app/src/main/java/com/kibelenny/scry/
   tv/                     TvController (what screens use), Keystore identity, saved TV, mDNS discovery
   data/                   Room: recently played videos
   ui/Navigation.kt        routes and NavHost
-  ui/pair/, ui/remote/    one folder per screen: Screen + ViewModel
+  Playback.kt             plays a video and records it in "Recently played"
+  share/                  the share-sheet target: a shared YouTube link plays on the TV
+  ui/pair/, ui/remote/, ui/apps/   one folder per screen: Screen + ViewModel
 scripts/                  signing and release tooling
 ```

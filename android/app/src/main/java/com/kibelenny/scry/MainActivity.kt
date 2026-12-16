@@ -18,7 +18,8 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // The TV connection is held only while scry is on screen.
+    // The TV connection is held only while scry is on screen. The share sheet may hold it too, so
+    // it's closed only when no scry activity is started (the counter is updated in super.onStop()).
     override fun onStart() {
         super.onStart()
         app.tv.connect()
@@ -26,6 +27,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
-        if (!isChangingConfigurations) app.tv.disconnect()
+        if (!isChangingConfigurations && app.startedActivities == 0) app.tv.disconnect()
     }
 }

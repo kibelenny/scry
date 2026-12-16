@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">scry</string>
+    <!-- The name under scry's icon in the share sheet. -->
+    <string name="share_label">Play on TV</string>
 </resources>
