@@ -27,6 +27,9 @@ import java.net.NoRouteToHostException
 import java.net.SocketTimeoutException
 
 /** [TvController] over [AtvRemote], with the identity in the Keystore and the TV in [TvStore]. */
+/** How long the TV gets to wake before an app is launched on it. */
+private const val WAKE_SETTLE_MS = 800L
+
 class TvConnection(private val store: TvStore, private val scope: CoroutineScope) : TvController {
     private val _savedTv = MutableStateFlow(store.load())
     override val savedTv: StateFlow<SavedTv?> = _savedTv.asStateFlow()
@@ -133,7 +136,15 @@ class TvConnection(private val store: TvStore, private val scope: CoroutineScope
 
     override suspend fun key(key: String, direction: Direction) = send { it.sendKey(keyCode(key), direction) }
 
-    override suspend fun launch(link: String) = send { it.launch(link) }
+    /**
+     * Wakes the TV first: an asleep TV still reports itself as on and accepts the launch, then ignores
+     * it. WAKEUP, unlike POWER, never turns an awake TV off, so it is safe to send every time.
+     */
+    override suspend fun launch(link: String) = send {
+        it.sendKey(keyCode("WAKEUP"), Direction.SHORT)
+        Thread.sleep(WAKE_SETTLE_MS)
+        it.launch(link)
+    }
 
     override suspend fun text(text: String) = send { it.sendText(text) }
 

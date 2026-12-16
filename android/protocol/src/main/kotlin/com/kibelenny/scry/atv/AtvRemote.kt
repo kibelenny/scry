@@ -121,7 +121,8 @@ class AtvRemote(
     fun sendKey(name: String, direction: Direction = Direction.SHORT) = sendKey(keyCode(name), direction)
 
     /** Opens a link on the TV: an app's Play Store URL opens the app, vnd.youtube:<id> plays a video. */
-    fun launch(link: String) = send(Remote.appLink(link))
+    /** Opens [link] (a URL, "vnd.youtube:<id>") or an app by its package name; see [launchLink]. */
+    fun launch(link: String) = send(Remote.appLink(launchLink(link)))
 
     /** Replaces the text in the focused text field (the TV's keyboard must be showing). */
     fun sendText(text: String) = send(Remote.imeText(imeCounter, fieldCounter, text))

@@ -44,4 +44,10 @@ class CommandsTest {
         assertEquals(23, keyCode("ok"))
         assertEquals(26, keyCode("KEYCODE_POWER"))
     }
+
+    @Test fun launchLinks() {
+        assertEquals("market://launch?id=com.spotify.tv.android", launchLink("com.spotify.tv.android"))
+        assertEquals("vnd.youtube:J6Rg8rZ2sAo", launchLink("vnd.youtube:J6Rg8rZ2sAo"))
+        assertEquals("https://www.netflix.com/title/80057281", launchLink("https://www.netflix.com/title/80057281"))
+    }
 }

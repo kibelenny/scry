@@ -192,6 +192,12 @@ async def main(argv: list[str]) -> None:
         if not args:
             sys.exit("usage: scry.py pair <tv ip>")
         return await cmd_pair(args[0])
+    async def wake(r):
+        # An asleep TV still says it's on and accepts a launch, then ignores it. WAKEUP, unlike POWER,
+        # never turns an awake TV off.
+        r.send_key_command("KEYCODE_WAKEUP")
+        await asyncio.sleep(0.8)
+
     if cmd == "status":
         r = await connect()
         await asyncio.sleep(1.5)  # state arrives shortly after connecting
@@ -203,6 +209,7 @@ async def main(argv: list[str]) -> None:
             sys.exit("usage: scry.py play <search words | youtube link | video id>")
         vid, title = find_video(" ".join(args))
         r = await connect()
+        await wake(r)
         r.send_launch_app_command(f"vnd.youtube:{vid}")  # opens in the TV's default app for YouTube links
         print(f"Playing: {title} (https://youtu.be/{vid})")
         return await done(r)
@@ -217,6 +224,7 @@ async def main(argv: list[str]) -> None:
             await asyncio.sleep(0.35)
     elif cmd == "open":
         target = " ".join(args)
+        await wake(r)
         r.send_launch_app_command(APPS.get(target.lower(), target))
     elif cmd == "text":
         r.send_text(" ".join(args))

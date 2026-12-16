@@ -32,6 +32,14 @@ val APPS: Map<String, String> = linkedMapOf(
     "settings" to "com.android.tv.settings",
 )
 
+/**
+ * What the TV's launch command expects: a link with a scheme as it is ("vnd.youtube:…", "https://…"),
+ * and a bare package name as "market://launch?id=<package>", which opens the installed app (the TV
+ * ignores a bare package name). Matches androidtvremote2's send_launch_app_command.
+ */
+fun launchLink(target: String): String =
+    if (Regex("^[A-Za-z][A-Za-z0-9+.-]*:").containsMatchIn(target)) target else "market://launch?id=$target"
+
 /** The link that plays a YouTube video in the TV's default app for YouTube links. */
 fun youtubeLink(videoId: String) = "vnd.youtube:$videoId"
 
