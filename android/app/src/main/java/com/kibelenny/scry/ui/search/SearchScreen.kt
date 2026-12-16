@@ -1,5 +1,10 @@
 package com.kibelenny.scry.ui.search
 
+import com.kibelenny.scry.ui.common.PillField
+import androidx.compose.material.icons.filled.NorthWest
+import androidx.compose.material.icons.filled.Tv
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,9 +32,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -52,7 +55,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -73,6 +75,7 @@ fun SearchScreen(onBack: () -> Unit, onOpenSettings: () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     val keyboard = LocalSoftwareKeyboardController.current
     val focus = remember { FocusRequester() }
+    val tvName = context.app.tv.savedTv.collectAsStateWithLifecycle().value?.name
 
     // The key may have just been added in Settings.
     LifecycleResumeEffect(Unit) { vm.refresh(); onPauseOrDispose { } }
@@ -95,21 +98,26 @@ fun SearchScreen(onBack: () -> Unit, onOpenSettings: () -> Unit) {
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            OutlinedTextField(
+            PillField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = { Text("Song, artist or video") },
+                placeholder = "Search YouTube",
                 leadingIcon = { Icon(Icons.Filled.Search, null) },
                 trailingIcon = {
                     if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Clear, "Clear") }
                 },
-                singleLine = true,
                 enabled = state.hasKey,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { submit(query) }),
-                shape = RoundedCornerShape(28.dp),
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).focusRequester(focus).testTag("query"),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).focusRequester(focus).testTag("query"),
             )
+            tvName?.let {
+                Row(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Tv, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Plays on $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
             when {
                 !state.hasKey -> NoKey(onOpenSettings)
                 state.searching -> Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
@@ -119,7 +127,7 @@ fun SearchScreen(onBack: () -> Unit, onOpenSettings: () -> Unit) {
                     Text(state.error!!, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("error"))
                     TextButton(onClick = { submit(query) }) { Text("Try again") }
                 }
-                state.searchedFor == null || query.isEmpty() -> Recent(state.recent, onPick = ::submit, onClear = vm::clearHistory)
+                state.searchedFor == null || query.isEmpty() -> Recent(state.recent, onPick = ::submit, onFill = { query = it }, onClear = vm::clearHistory)
                 state.results.isEmpty() -> Text("Nothing found for “${state.searchedFor}”.", Modifier.padding(16.dp))
                 else -> LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
                     items(state.results, key = { it.id }) { video ->
@@ -145,28 +153,35 @@ private fun NoKey(onOpenSettings: () -> Unit) {
 }
 
 @Composable
-private fun Recent(recent: List<String>, onPick: (String) -> Unit, onClear: () -> Unit) {
+private fun Recent(recent: List<String>, onPick: (String) -> Unit, onFill: (String) -> Unit, onClear: () -> Unit) {
+    val note = "Searches you repeat are remembered for 3 days, so they don't use your daily quota."
     if (recent.isEmpty()) {
-        Text(
-            "Searches are remembered for 3 days: searching the same thing again doesn't use any of today's quota.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(16.dp),
-        )
+        Text(note, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(20.dp))
         return
     }
-    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("Recent searches", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
+    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text("Recent searches", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f))
         TextButton(onClick = onClear) { Text("Clear") }
     }
     LazyColumn {
         items(recent) { q ->
-            ListItem(
-                headlineContent = { Text(q) },
-                leadingContent = { Icon(Icons.Filled.History, null) },
-                modifier = Modifier.clickable { onPick(q) },
-            )
+            Row(
+                Modifier.fillMaxWidth().clickable { onPick(q) }.padding(start = 20.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Filled.History, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(16.dp))
+                Text(q, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                IconButton(onClick = { onFill(q) }) {
+                    Icon(Icons.Filled.NorthWest, "Edit “$q”", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        item {
+            Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(20.dp))
         }
     }
 }
@@ -192,13 +207,20 @@ private fun Result(video: Video, playing: Boolean, enabled: Boolean, onPlay: () 
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp))
                 }
             }
-            if (playing) CircularProgressIndicator(Modifier.align(Alignment.Center).size(28.dp), strokeWidth = 3.dp)
+            if (playing) {
+                Box(Modifier.matchParentSize().background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.55f)))
+                CircularProgressIndicator(Modifier.align(Alignment.Center).size(28.dp), strokeWidth = 3.dp)
+            }
         }
         Column(Modifier.weight(1f)) {
-            Text(video.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 2,
+            Text(video.title, style = MaterialTheme.typography.titleSmall, maxLines = 2,
                 overflow = TextOverflow.Ellipsis)
-            Text(video.channel, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (playing) {
+                Text("Sending to TV…", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+            } else {
+                Text(video.channel, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
     }
 }

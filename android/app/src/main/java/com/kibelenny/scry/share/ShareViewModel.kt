@@ -26,6 +26,9 @@ class ShareViewModel(private val app: ScryApp, text: String?, subject: String?) 
     private val videoId = text?.let(::videoIdFromLink)
     private val title = sharedTitle(text, subject)
 
+    /** YouTube's medium thumbnail for the shared video, for the card. */
+    val thumbnailUrl: String? = videoId?.let { "https://i.ytimg.com/vi/$it/mqdefault.jpg" }
+
     private val _state = MutableStateFlow<ShareState>(ShareState.NotYouTube)
     val state: StateFlow<ShareState> = _state.asStateFlow()
 

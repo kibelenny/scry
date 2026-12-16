@@ -1,6 +1,7 @@
 package com.kibelenny.scry.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -27,7 +28,9 @@ import kotlinx.serialization.Serializable
 @Composable
 fun AppNavHost() {
     val nav = rememberNavController()
-    val start: Any = if (LocalContext.current.app.tv.savedTv.value == null) PairRoute else RemoteRoute
+    // Decided once, at launch: later pairing changes navigate explicitly.
+    val app = LocalContext.current.app
+    val start: Any = remember { if (app.tv.savedTv.value == null) PairRoute else RemoteRoute }
     NavHost(navController = nav, startDestination = start) {
         composable<PairRoute> {
             PairScreen(onPaired = {

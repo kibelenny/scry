@@ -37,14 +37,18 @@ class MainActivity : ComponentActivity() {
      * Both the press and the release are consumed, so the phone's volume panel doesn't appear;
      * holding the key repeats, like on a real remote.
      */
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        val tvKey = when (event.keyCode) {
-            KeyEvent.KEYCODE_VOLUME_UP -> "VOLUME_UP"
-            KeyEvent.KEYCODE_VOLUME_DOWN -> "VOLUME_DOWN"
-            else -> null
-        }
-        if (tvKey == null || !app.volumeKeysToTv) return super.dispatchKeyEvent(event)
-        if (event.action == KeyEvent.ACTION_DOWN) app.appScope.launch { app.tv.key(tvKey) }
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        val tvKey = tvVolumeKey(keyCode) ?: return super.onKeyDown(keyCode, event)
+        app.appScope.launch { app.tv.key(tvKey) }
         return true
+    }
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean =
+        tvVolumeKey(keyCode) != null || super.onKeyUp(keyCode, event)
+
+    private fun tvVolumeKey(keyCode: Int): String? = if (!app.volumeKeysToTv) null else when (keyCode) {
+        KeyEvent.KEYCODE_VOLUME_UP -> "VOLUME_UP"
+        KeyEvent.KEYCODE_VOLUME_DOWN -> "VOLUME_DOWN"
+        else -> null
     }
 }
