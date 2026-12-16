@@ -4,7 +4,14 @@ import android.app.Activity
 import android.app.Application
 import android.content.Context
 import android.os.Bundle
+import android.content.pm.PackageManager
+import android.os.Build
 import com.kibelenny.scry.data.AppDatabase
+import com.kibelenny.scry.secure.SecretStore
+import com.kibelenny.scry.youtube.CachedYouTubeSearch
+import com.kibelenny.scry.youtube.YouTubeApi
+import com.kibelenny.scry.youtube.YouTubeSearch
+import java.security.MessageDigest
 import com.kibelenny.scry.tv.TvConnection
 import com.kibelenny.scry.tv.TvController
 import com.kibelenny.scry.tv.TvDiscovery
@@ -24,6 +31,27 @@ class ScryApp : Application() {
     val prefs by lazy { getSharedPreferences("prefs", MODE_PRIVATE) }
     val tv: TvController by lazy { TvConnection(TvStore(prefs), appScope) }
     val discovery by lazy { TvDiscovery(this) }
+
+    /** API keys, encrypted with a Keystore key. */
+    val secrets by lazy { SecretStore(prefs) }
+
+    val youtube: YouTubeSearch by lazy {
+        val key = { secrets.get(SecretStore.YOUTUBE_API_KEY) }
+        val api = YouTubeApi(key, packageName, signingCertSha1())
+        CachedYouTubeSearch({ api.search(it) }, database.searches(), { key() != null })
+    }
+
+    /** SHA-1 of the APK signing certificate, uppercase hex: what Google Cloud's Android app key restriction checks. */
+    private fun signingCertSha1(): String? = runCatching {
+        val cert = if (Build.VERSION.SDK_INT >= 28) {
+            packageManager.getPackageInfo(packageName, PackageManager.GET_SIGNING_CERTIFICATES)
+                .signingInfo!!.apkContentsSigners.first()
+        } else {
+            @Suppress("DEPRECATION")
+            packageManager.getPackageInfo(packageName, PackageManager.GET_SIGNATURES).signatures!!.first()
+        }
+        MessageDigest.getInstance("SHA-1").digest(cert.toByteArray()).joinToString("") { "%02X".format(it) }
+    }.getOrNull()
 
     /** Set while the remote screen is showing: the phone's volume keys then go to the TV. */
     @Volatile var volumeKeysToTv = false

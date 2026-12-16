@@ -122,7 +122,12 @@ private const val LONG_PRESS_MS = 500L
 /** The phone remote: D-pad, navigation, media, volume, power and a keyboard for search boxes. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RemoteScreen(onPairAgain: () -> Unit, onOpenApps: () -> Unit) {
+fun RemoteScreen(
+    onPairAgain: () -> Unit,
+    onOpenApps: () -> Unit,
+    onOpenSearch: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
     val context = LocalContext.current
     val vm: RemoteViewModel = viewModel { RemoteViewModel(context.app) }
     val saved by vm.savedTv.collectAsStateWithLifecycle()
@@ -159,9 +164,11 @@ fun RemoteScreen(onPairAgain: () -> Unit, onOpenApps: () -> Unit) {
             TopAppBar(
                 title = { Text(saved?.name ?: "scry") },
                 actions = {
+                    IconButton(onClick = onOpenSearch) { Icon(Icons.Filled.Search, "Search YouTube") }
                     IconButton(onClick = onOpenApps) { Icon(Icons.Filled.Apps, "Apps") }
                     IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "More") }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        DropdownMenuItem(text = { Text("Settings") }, onClick = { menu = false; onOpenSettings() })
                         DropdownMenuItem(text = { Text("Pair another TV") }, onClick = {
                             menu = false; vm.forget(); onPairAgain()
                         })

@@ -9,6 +9,8 @@ import com.kibelenny.scry.app
 import com.kibelenny.scry.ui.apps.AppsScreen
 import com.kibelenny.scry.ui.pair.PairScreen
 import com.kibelenny.scry.ui.remote.RemoteScreen
+import com.kibelenny.scry.ui.search.SearchScreen
+import com.kibelenny.scry.ui.settings.SettingsScreen
 import kotlinx.serialization.Serializable
 
 // Type-safe routes: each destination is a @Serializable object or data class.
@@ -17,6 +19,10 @@ import kotlinx.serialization.Serializable
 @Serializable object RemoteRoute
 
 @Serializable object AppsRoute
+
+@Serializable object SearchRoute
+
+@Serializable object SettingsRoute
 
 @Composable
 fun AppNavHost() {
@@ -32,10 +38,21 @@ fun AppNavHost() {
             RemoteScreen(
                 onPairAgain = { nav.navigate(PairRoute) { popUpTo(RemoteRoute) { inclusive = true } } },
                 onOpenApps = { nav.navigate(AppsRoute) },
+                onOpenSearch = { nav.navigate(SearchRoute) },
+                onOpenSettings = { nav.navigate(SettingsRoute) },
             )
         }
         composable<AppsRoute> {
             AppsScreen(onBack = { nav.popBackStack() })
+        }
+        composable<SearchRoute> {
+            SearchScreen(onBack = { nav.popBackStack() }, onOpenSettings = { nav.navigate(SettingsRoute) })
+        }
+        composable<SettingsRoute> {
+            SettingsScreen(
+                onBack = { nav.popBackStack() },
+                onPairAgain = { nav.navigate(PairRoute) { popUpTo(nav.graph.id) { inclusive = true } } },
+            )
         }
     }
 }
