@@ -5,7 +5,7 @@ the TV directly over Wi-Fi with the Android TV Remote protocol v2 (the same as `
 computer, no ADB and nothing on the internet. The plan and its phases are in
 [`docs/android-app-plan.md`](../docs/android-app-plan.md).
 
-Status: **phase 1**: pairing, the connection, and a few keys. The full remote, sharing links to play,
+Status: **phase 2**: pairing, the connection (reconnecting on its own while scry is on screen), and the full remote with a keyboard. Sharing links to play,
 search and the rest follow the plan.
 
 ## How it's built

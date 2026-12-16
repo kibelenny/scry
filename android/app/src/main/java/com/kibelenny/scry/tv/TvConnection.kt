@@ -10,7 +10,10 @@ import com.kibelenny.scry.atv.NotPairedException
 import com.kibelenny.scry.atv.UntrustedTvException
 import com.kibelenny.scry.atv.keyCode
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -37,12 +40,47 @@ class TvConnection(private val store: TvStore, private val scope: CoroutineScope
     private var pairingTarget: Pair<String, String>? = null
     private val identity: ClientIdentity by lazy { KeystoreIdentity.getOrCreate() }
 
+    /** True between connect() and disconnect(): the app is on screen and wants the TV. */
+    @Volatile private var wanted = false
+
+    /** Connects, retrying with backoff. Only touched on [scope]'s thread (the main thread). */
+    private var reconnecting: Job? = null
+
     override fun connect() {
-        if (_savedTv.value == null || remote?.isConnected == true) return
-        scope.launch { runCatching { ensureConnected() } }
+        if (_savedTv.value == null) return
+        wanted = true
+        if (remote?.isConnected == true) return
+        startConnecting()
+    }
+
+    /**
+     * Connects now, and while the app still wants the TV, tries again after 1 s, 2 s, 4 s … up to
+     * 15 s between attempts. Stops for good when the TV no longer accepts this phone.
+     */
+    private fun startConnecting() {
+        reconnecting?.cancel()
+        reconnecting = scope.launch {
+            var attempt = 0
+            while (wanted && _savedTv.value != null) {
+                try {
+                    ensureConnected()
+                    return@launch
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    if (needsPairing(e) || !wanted) return@launch
+                    val wait = reconnectDelayMs(attempt++)
+                    _connection.value = Connection.Failed("${describe(e)} Trying again in ${wait / 1000} s…")
+                    delay(wait)
+                }
+            }
+        }
     }
 
     override fun disconnect() {
+        wanted = false
+        reconnecting?.cancel()
+        reconnecting = null
         scope.launch {
             lock.withLock {
                 remote?.close()
@@ -65,13 +103,15 @@ class TvConnection(private val store: TvStore, private val scope: CoroutineScope
                     if (remote === r) {
                         remote = null
                         _connection.value = Connection.Failed(describe(e))
+                        // The TV slept or the Wi-Fi blinked: reconnect while scry is on screen.
+                        scope.launch { if (wanted && remote == null) startConnecting() }
                     }
                 },
             )
             try {
                 r.connect()
             } catch (e: Exception) {
-                _connection.value = Connection.Failed(describe(e), needsPairing = e is NotPairedException || e is UntrustedTvException)
+                _connection.value = Connection.Failed(describe(e), needsPairing = needsPairing(e))
                 throw e
             }
             remote = r
@@ -124,6 +164,7 @@ class TvConnection(private val store: TvStore, private val scope: CoroutineScope
             lock.withLock { remote?.close(); remote = null }
             _savedTv.value = tv
             _connection.value = Connection.Idle
+            wanted = true // pairing happens on screen
             ensureConnected()
             tv
         }
@@ -135,6 +176,9 @@ class TvConnection(private val store: TvStore, private val scope: CoroutineScope
     }
 
     override fun forget() {
+        wanted = false
+        reconnecting?.cancel()
+        reconnecting = null
         scope.launch {
             lock.withLock { remote?.close(); remote = null }
             store.clear()
@@ -144,6 +188,8 @@ class TvConnection(private val store: TvStore, private val scope: CoroutineScope
     }
 
     companion object {
+        fun needsPairing(e: Throwable): Boolean = e is NotPairedException || e is UntrustedTvException
+
         fun describe(e: Throwable?): String = when (e) {
             null -> "Disconnected."
             is AtvException -> e.message ?: "Something went wrong."
