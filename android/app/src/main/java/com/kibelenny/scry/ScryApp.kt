@@ -25,6 +25,9 @@ class ScryApp : Application() {
     val tv: TvController by lazy { TvConnection(TvStore(prefs), appScope) }
     val discovery by lazy { TvDiscovery(this) }
 
+    /** Set while the remote screen is showing: the phone's volume keys then go to the TV. */
+    @Volatile var volumeKeysToTv = false
+
     /**
      * How many of scry's activities are started (visible). MainActivity and ShareActivity both use
      * the TV connection; whichever stops last closes it.

@@ -83,8 +83,7 @@ class TvConnection(private val store: TvStore, private val scope: CoroutineScope
         reconnecting = null
         scope.launch {
             lock.withLock {
-                remote?.close()
-                remote = null
+                closeRemote()
                 if (_savedTv.value != null) _connection.value = Connection.Idle
             }
         }
@@ -126,7 +125,7 @@ class TvConnection(private val store: TvStore, private val scope: CoroutineScope
             try {
                 action(ensureConnected())
             } catch (e: IOException) {
-                lock.withLock { remote?.close(); remote = null }
+                lock.withLock { closeRemote() }
                 action(ensureConnected())
             }
         }
@@ -161,7 +160,7 @@ class TvConnection(private val store: TvStore, private val scope: CoroutineScope
             cancelPairing()
             val tv = SavedTv(host, name, pin)
             store.save(tv)
-            lock.withLock { remote?.close(); remote = null }
+            lock.withLock { closeRemote() }
             _savedTv.value = tv
             _connection.value = Connection.Idle
             wanted = true // pairing happens on screen
@@ -171,8 +170,20 @@ class TvConnection(private val store: TvStore, private val scope: CoroutineScope
     }
 
     override fun cancelPairing() {
-        pairing?.close()
+        val p = pairing ?: return
         pairing = null
+        // Closing a TLS socket sends a close message: network, so never on the main thread.
+        scope.launch(Dispatchers.IO) { p.close() }
+    }
+
+    /**
+     * Drops the current connection. Call with [lock] held. Closing a TLS socket sends a close
+     * message to the TV, which Android forbids on the main thread, so it happens on IO.
+     */
+    private suspend fun closeRemote() {
+        val r = remote ?: return
+        remote = null
+        withContext(Dispatchers.IO) { r.close() }
     }
 
     override fun forget() {
@@ -180,7 +191,7 @@ class TvConnection(private val store: TvStore, private val scope: CoroutineScope
         reconnecting?.cancel()
         reconnecting = null
         scope.launch {
-            lock.withLock { remote?.close(); remote = null }
+            lock.withLock { closeRemote() }
             store.clear()
             _savedTv.value = null
             _connection.value = Connection.NoTv

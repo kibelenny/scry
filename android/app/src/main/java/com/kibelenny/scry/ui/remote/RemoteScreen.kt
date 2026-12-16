@@ -70,6 +70,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -129,6 +130,12 @@ fun RemoteScreen(onPairAgain: () -> Unit, onOpenApps: () -> Unit) {
     val snackbar = remember { SnackbarHostState() }
     var menu by remember { mutableStateOf(false) }
     var keyboard by rememberSaveable { mutableStateOf(false) }
+
+    // While the remote is on screen, the phone's own volume keys turn the TV's volume (see MainActivity).
+    DisposableEffect(Unit) {
+        context.app.volumeKeysToTv = true
+        onDispose { context.app.volumeKeysToTv = false }
+    }
 
     // One snackbar at a time: errors that arrive while one is showing are dropped.
     LaunchedEffect(vm, snackbar) {
