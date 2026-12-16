@@ -5,8 +5,10 @@ the TV directly over Wi-Fi with the Android TV Remote protocol v2 (the same as `
 computer, no ADB and nothing on the internet. The plan and its phases are in
 [`docs/android-app-plan.md`](../docs/android-app-plan.md).
 
-Status: **phase 2**: pairing, the connection (reconnecting on its own while scry is on screen), and the full remote with a keyboard. Sharing links to play,
-search and the rest follow the plan.
+Status: **phase 4**: pairing, the full remote (reconnecting on its own while scry is on screen), sharing a
+YouTube link to play, the apps screen, and YouTube search with a YouTube Data API key added in Settings
+(stored encrypted with a Keystore key; searches are cached for 3 days, so repeats use no quota). Asking
+in words comes next.
 
 ## How it's built
 
