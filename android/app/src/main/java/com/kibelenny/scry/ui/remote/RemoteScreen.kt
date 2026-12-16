@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
@@ -44,7 +45,7 @@ import kotlinx.coroutines.launch
 /** Phase 1 placeholder: connection status and a few keys. The full remote replaces the body. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RemoteScreen(onPairAgain: () -> Unit) {
+fun RemoteScreen(onPairAgain: () -> Unit, onOpenApps: () -> Unit) {
     val tv = LocalContext.current.app.tv
     val saved by tv.savedTv.collectAsStateWithLifecycle()
     val connection by tv.connection.collectAsStateWithLifecycle()
@@ -61,6 +62,7 @@ fun RemoteScreen(onPairAgain: () -> Unit) {
             TopAppBar(
                 title = { Text(saved?.name ?: "scry") },
                 actions = {
+                    IconButton(onClick = onOpenApps) { Icon(Icons.Filled.Apps, "Apps") }
                     IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "More") }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(text = { Text("Pair another TV") }, onClick = {

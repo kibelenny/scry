@@ -6,6 +6,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.kibelenny.scry.app
+import com.kibelenny.scry.ui.apps.AppsScreen
 import com.kibelenny.scry.ui.pair.PairScreen
 import com.kibelenny.scry.ui.remote.RemoteScreen
 import kotlinx.serialization.Serializable
@@ -14,6 +15,8 @@ import kotlinx.serialization.Serializable
 @Serializable object PairRoute
 
 @Serializable object RemoteRoute
+
+@Serializable object AppsRoute
 
 @Composable
 fun AppNavHost() {
@@ -26,9 +29,13 @@ fun AppNavHost() {
             })
         }
         composable<RemoteRoute> {
-            RemoteScreen(onPairAgain = {
-                nav.navigate(PairRoute) { popUpTo(RemoteRoute) { inclusive = true } }
-            })
+            RemoteScreen(
+                onPairAgain = { nav.navigate(PairRoute) { popUpTo(RemoteRoute) { inclusive = true } } },
+                onOpenApps = { nav.navigate(AppsRoute) },
+            )
+        }
+        composable<AppsRoute> {
+            AppsScreen(onBack = { nav.popBackStack() })
         }
     }
 }
