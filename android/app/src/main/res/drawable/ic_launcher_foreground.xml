@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder mark: a rounded square inside the 66dp safe zone of the 108dp canvas. Replace per app. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="@color/ic_foreground"
+        android:pathData="M42,36 L66,36 Q72,36 72,42 L72,66 Q72,72 66,72 L42,72 Q36,72 36,66 L36,42 Q36,36 42,36 Z" />
+    <path
+        android:fillColor="@color/ic_background"
+        android:pathData="M45,45 L63,45 L63,49 L45,49 Z M45,52 L63,52 L63,56 L45,56 Z M45,59 L56,59 L56,63 L45,63 Z" />
+</vector>

@@ -1,0 +1,6 @@
+<resources>
+    <!-- Keep in sync with the background colours in ui/theme/Theme.kt. -->
+    <color name="window_background">#FFFBF8FF</color>
+    <color name="ic_background">#FF4F5B92</color>
+    <color name="ic_foreground">#FFFFFFFF</color>
+</resources>
