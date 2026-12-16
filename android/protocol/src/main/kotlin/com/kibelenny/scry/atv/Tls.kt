@@ -73,7 +73,11 @@ private object AcceptTvCertificate : X509TrustManager {
     override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
 }
 
-internal fun openTls(host: String, port: Int, identity: ClientIdentity, timeoutMs: Int): SSLSocket {
+/**
+ * @param pairing true on the pairing port, where any client may connect: a TLS failure there is a
+ *   problem on this side or the network, not a missing pairing.
+ */
+internal fun openTls(host: String, port: Int, identity: ClientIdentity, timeoutMs: Int, pairing: Boolean = false): SSLSocket {
     val ctx = SSLContext.getInstance("TLS").apply { init(identity.keyManagers, arrayOf(AcceptTvCertificate), null) }
     val socket = ctx.socketFactory.createSocket() as SSLSocket
     try {
@@ -82,7 +86,8 @@ internal fun openTls(host: String, port: Int, identity: ClientIdentity, timeoutM
         socket.startHandshake()
     } catch (e: SSLException) {
         socket.close()
-        throw NotPairedException(e)
+        throw if (pairing) AtvException("Couldn't set up a secure connection to the TV (${e.message}).", e)
+        else NotPairedException(e)
     } catch (e: Exception) {
         socket.close()
         throw e

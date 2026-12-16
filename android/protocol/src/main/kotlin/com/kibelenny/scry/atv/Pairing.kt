@@ -25,7 +25,7 @@ class AtvPairing(
 
     /** Connects and asks the TV to show a pairing code. */
     fun start() {
-        val s = openTls(host, port, identity, timeoutMs).also { socket = it }
+        val s = openTls(host, port, identity, timeoutMs, pairing = true).also { socket = it }
         exchange(s, Polo.pairingRequest(clientName), Polo.Kind.PAIRING_ACK)
         exchange(s, Polo.options(), Polo.Kind.OPTIONS)
         exchange(s, Polo.configuration(), Polo.Kind.CONFIGURATION_ACK)

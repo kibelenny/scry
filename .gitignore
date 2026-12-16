@@ -8,3 +8,7 @@ venv/
 __pycache__/
 *.pyc
 .DS_Store
+
+# Secrets (YouTube API key etc.): never committed.
+.env
+.env.*

@@ -21,10 +21,13 @@ import javax.security.auth.x500.X500Principal
  * Keystore (it can't be exported or copied to another phone); TLS signs with it in place.
  */
 object KeystoreIdentity {
-    private const val ALIAS = "scry-tv-client"
+    // v2: v1 keys couldn't do the raw RSA operation some TVs' TLS needs; they were never paired.
+    private const val ALIAS = "scry-tv-client-v2"
+    private const val OLD_ALIAS = "scry-tv-client"
 
     fun getOrCreate(): ClientIdentity {
         val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        if (ks.containsAlias(OLD_ALIAS)) ks.deleteEntry(OLD_ALIAS)
         if (!ks.containsAlias(ALIAS)) generate()
         val cert = ks.getCertificate(ALIAS) as X509Certificate
         val key = ks.getKey(ALIAS, null) as PrivateKey
@@ -38,12 +41,17 @@ object KeystoreIdentity {
 
     private fun generate() {
         val now = System.currentTimeMillis()
-        val spec = KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_SIGN)
+        // DECRYPT with no padding is the raw RSA private-key operation: for TLS versions and cipher
+        // suites where the TLS library pads the signature itself (it then asks for RSA/ECB/NoPadding).
+        // The key still can't leave the Keystore.
+        val spec = KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_SIGN or KeyProperties.PURPOSE_DECRYPT)
             .setKeySize(2048)
             // TLS 1.2 signs with PKCS#1 and TLS 1.3 with PSS; NONE lets the TLS stack hash itself.
             .setDigests(KeyProperties.DIGEST_NONE, KeyProperties.DIGEST_SHA256, KeyProperties.DIGEST_SHA384,
                 KeyProperties.DIGEST_SHA512)
             .setSignaturePaddings(KeyProperties.SIGNATURE_PADDING_RSA_PKCS1, KeyProperties.SIGNATURE_PADDING_RSA_PSS)
+            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+            .setRandomizedEncryptionRequired(false)
             .setCertificateSubject(X500Principal("CN=scry"))
             .setCertificateSerialNumber(BigInteger.valueOf(now))
             .setCertificateNotBefore(Date(now - 24L * 3600 * 1000))
