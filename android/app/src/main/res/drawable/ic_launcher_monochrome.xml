@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The orb in one colour, for themed icons (Android 13+ tints it). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="4.4"
+        android:pathData="M54,28 A26,26 0 1,1 54,80 A26,26 0 1,1 54,28 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M63,37.2 A7.8,7.8 0 1,1 63,52.8 A7.8,7.8 0 1,1 63,37.2 Z" />
+</vector>

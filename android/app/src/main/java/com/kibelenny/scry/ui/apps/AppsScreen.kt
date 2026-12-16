@@ -1,5 +1,13 @@
 package com.kibelenny.scry.ui.apps
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.runtime.produceState
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Card
+import androidx.compose.foundation.Image
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.foundation.clickable
@@ -44,7 +52,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -204,16 +211,29 @@ private fun clipboardText(context: Context): String? {
 
 @Composable
 private fun AppTile(name: String, busy: Boolean, onClick: () -> Unit) {
-    OutlinedCard(onClick = onClick, enabled = !busy) {
+    val context = LocalContext.current
+    val logoPx = with(LocalDensity.current) { 40.dp.roundToPx() }
+    val logo by produceState<ImageBitmap?>(null, name) {
+        value = withContext(Dispatchers.IO) { phoneAppIcon(context.applicationContext, name, logoPx) }
+    }
+    Card(
+        onClick = onClick,
+        enabled = !busy,
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        ),
+    ) {
         Column(
             Modifier.fillMaxWidth().padding(vertical = 16.dp, horizontal = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
-                if (busy) {
-                    CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 3.dp)
-                } else {
-                    Icon(appIcon(name), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(32.dp))
+            Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                when {
+                    busy -> CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 3.dp)
+                    logo != null -> Image(logo!!, contentDescription = null, modifier = Modifier.size(40.dp))
+                    else -> Icon(appIcon(name), contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(32.dp))
                 }
             }
             Spacer(Modifier.height(8.dp))

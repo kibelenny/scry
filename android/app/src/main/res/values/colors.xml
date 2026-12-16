@@ -1,6 +1,8 @@
 <resources>
-    <!-- Keep in sync with the background colours in ui/theme/Theme.kt. -->
-    <color name="window_background">#FFFBF8FF</color>
-    <color name="ic_background">#FF4F5B92</color>
-    <color name="ic_foreground">#FFFFFFFF</color>
+    <!-- Keep in sync with the background colours in ui/theme/Theme.kt (Ember). -->
+    <color name="window_background">#FFF6F1EB</color>
+    <!-- The app icon is the dark orb in both themes. -->
+    <color name="ic_background">#FF14110E</color>
+    <color name="ic_foreground">#FFF2ECE6</color>
+    <color name="ic_accent">#FFFF8A3D</color>
 </resources>

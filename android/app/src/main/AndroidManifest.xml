@@ -6,6 +6,20 @@
     <!-- Android 17+: a runtime permission to talk to devices on the local network. -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 
+    <!-- Phone apps whose icons stand in for the TV apps' logos (ui/apps/PhoneAppIcons.kt). -->
+    <queries>
+        <package android:name="com.google.android.youtube" />
+        <package android:name="com.google.android.apps.youtube.music" />
+        <package android:name="com.spotify.music" />
+        <package android:name="com.netflix.mediaclient" />
+        <package android:name="com.amazon.avod.thirdpartyclient" />
+        <package android:name="com.plexapp.android" />
+        <package android:name="com.dstvmobile.android" />
+        <package android:name="com.dstv.now" />
+        <package android:name="com.android.vending" />
+        <package android:name="com.android.settings" />
+    </queries>
+
     <application
         android:name=".ScryApp"
         android:allowBackup="false"
